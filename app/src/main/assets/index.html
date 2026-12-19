@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#145c45">
+<title>মুয়াবিয়া টেলিকম এর তৈরি ভূমি ক্যালকুলেটর</title>
+<style>
+:root{
+  --green:#145c45;--green2:#1e7a5c;--ink:#172b25;--muted:#64756e;
+  --bg:#f3f7f4;--line:#dce8e0;--white:#fff;--gold:#e8b85b;--soft:#eef7f0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(125deg,#104a39,#1c7658);color:#fff;padding:22px 18px 20px}
+.wrap{max-width:1050px;margin:auto}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0;overflow:hidden;border:2px solid var(--gold);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+h1{font-size:clamp(18px,3.2vw,24px);margin:0;font-weight:600;line-height:1.3}
+.shop-name{font-size:clamp(26px,5vw,36px);font-weight:800;color:var(--gold);display:inline-block;margin-right:4px}
+.sub{opacity:.9;margin:4px 0 0;font-size:14px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 2px 6px}
+.tab{border:1px solid var(--line);background:#fff;color:var(--green);padding:10px 15px;border-radius:12px;white-space:nowrap;font-weight:700;cursor:pointer;font:inherit}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+main{padding:10px 16px 38px}
+.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 5px 20px rgba(18,53,28,.05)}
+h2{font-size:20px;margin:0 0 5px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--green)}
+.hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;background:#fafdfb;border:1px solid var(--line);border-radius:14px;padding:12px}
+.field-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{font-size:14px;font-weight:700;color:var(--ink)}
+.badge{font-size:12px;font-weight:700;color:var(--green);background:var(--soft);padding:3px 9px;border-radius:999px;border:1px solid #cfe5d4}
+.input-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+input,select{width:100%;border:1px solid #cbd9d0;border-radius:11px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink);min-width:0}
+select.sym-select{width:auto;min-width:118px;font-weight:700;color:var(--green);background:#f5faf7}
+input:focus,select:focus{outline:2px solid #8bc6a9;border-color:var(--green2)}
+.sym-bar{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.sym-btn{border:1px solid #c9dcd0;background:#f5faf7;color:var(--green);border-radius:8px;padding:5px 8px;font-size:14px;font-weight:700;cursor:pointer;line-height:1.15;text-align:center;min-width:44px}
+.sym-btn:hover,.sym-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
+.sym-btn span{display:block;font-size:9px;font-weight:600;opacity:.85;margin-top:2px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:11px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
+.btn.secondary{background:#eaf3ed;color:var(--green)}
+.btn.danger{background:#fff0ed;color:#a13e2c}
+.result{margin-top:15px;padding:16px;border-radius:14px;background:var(--soft);border:1px solid #cfe5d4;line-height:1.7}
+.result strong{color:var(--green);font-size:19px}
+.result small{display:block;color:var(--muted);margin-top:6px}
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.ref-box{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fafdfb}
+.ref-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ref-chip{background:#fff;border:1px solid #cfe0d5;border-radius:8px;padding:5px 9px;font-size:13px}
+.ref-chip b{color:var(--green);font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700}
+.note{background:#fff8e8;border:1px solid #f1dfb4;color:#70531b;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:15px}}
+@media print{header,nav,.actions,.sym-bar,footer{display:none!important}body{background:#fff}.panel{display:none!important}.panel.active{display:block}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-label="মুয়াবিয়া টেলিকম লোগো">
+        <svg viewBox="0 0 80 80" width="60" height="60" role="img" aria-label="MT লোগো">
+          <circle cx="40" cy="40" r="36" fill="#145c45" stroke="#e8b85b" stroke-width="3"/>
+          <path d="M18 54V26l12 15 12-15v28h-7V38l-5 6-5-6v16h-7zm30-28h18v7h-5.5v21h-7V33H48v-7z" fill="#e8b85b"/>
+        </svg>
+      </div>
+      <div>
+        <h1><span class="shop-name">মুয়াবিয়া টেলিকম</span> এর তৈরি ভূমি ক্যালকুলেটর</h1>
+        <p class="sub">জমির হিসাব, হিস্যা ও পরিমাপ — আনা-গন্ডা-কড়া-ক্রান্তি চিহ্নসহ সহজে ও নির্ভুলভাবে</p>
+      </div>
+    </div>
+    <nav role="tablist" aria-label="ক্যালকুলেটর ট্যাব">
+      <button class="tab active" data-tab="share-calc">আনা-গন্ডা হিসাব</button>
+      <button class="tab" data-tab="distribution">মালিকানা বণ্টন</button>
+      <button class="tab" data-tab="measurement">জমির পরিমাপ</button>
+      <button class="tab" data-tab="saved">সংরক্ষিত হিসাব</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1 -->
+  <section id="share-calc" class="panel active">
+    <div class="card">
+      <h2>আনা-গন্ডা-কড়া-ক্রান্তি ক্যালকুলেটর</h2>
+      <p class="hint">হিসাবের বক্সে সরাসরি চিহ্ন বসান, ড্রপডাউন থেকে নির্বাচন করুন বা নিচের চিহ্ন বাটনে ক্লিক করুন।</p>
+
+      <div class="grid">
+        <!-- আনা -->
+        <div class="field">
+          <div class="field-top">
+            <label for="annaInput">আনা (চিহ্ন / সংখ্যা)</label>
+            <span class="badge" id="annaPreview">চিহ্ন: ১ = ১৬ আনা</span>
+          </div>
+          <div class="input-row">
+            <input id="annaInput" type="text" value="১" placeholder="যেমন: ৸ ⁄ বা ১">
+            <select id="annaSelect" class="sym-select" aria-label="আনা চিহ্ন নির্বাচন"></select>
+          </div>
+          <div class="sym-bar" id="annaBar"></div>
+        </div>
+
+        <!-- গন্ডা -->
+        <div class="field">
+          <div class="field-top">
+            <label for="gondaInput">গন্ডা (২০ গন্ডা = ১ আনা)</label>
+            <span class="badge" id="gondaPreview">০ গন্ডা</span>
+          </div>
+          <div class="input-row">
+            <input id="gondaInput" type="text" value="০" placeholder="০ থেকে ১৯">
+            <select id="gondaSelect" class="sym-select" aria-label="গন্ডা নির্বাচন"></select>
+          </div>
+          <div class="sym-bar" id="gondaBar"></div>
+        </div>
+
+        <!-- কড়া -->
+        <div class="field">
+          <div class="field-top">
+            <label for="koraInput">কড়া (৪ কড়া = ১ গন্ডা)</label>
+            <span class="badge" id="koraPreview">চিহ্ন: ০ কড়া</span>
+          </div>
+          <div class="input-row">
+            <input id="koraInput" type="text" value="০" placeholder="যেমন: ৷, ৷৷, ৸">
+            <select id="koraSelect" class="sym-select" aria-label="কড়া চিহ্ন নির্বাচন"></select>
+          </div>
+          <div class="sym-bar" id="koraBar"></div>
+        </div>
+
+        <!-- ক্রান্তি -->
+        <div class="field">
+          <div class="field-top">
+            <label for="krantiInput">ক্রান্তি (৩ ক্রান্তি = ১ কড়া)</label>
+            <span class="badge" id="krantiPreview">চিহ্ন: ০ ক্রান্তি</span>
+          </div>
+          <div class="input-row">
+            <input id="krantiInput" type="text" value="০" placeholder="যেমন: ৴, ৴৴">
+            <select id="krantiSelect" class="sym-select" aria-label="ক্রান্তি চিহ্ন নির্বাচন"></select>
+          </div>
+          <div class="sym-bar" id="krantiBar"></div>
+        </div>
+
+        <!-- তিল -->
+        <div class="field">
+          <div class="field-top">
+            <label for="tilInput">তিল (ঐচ্ছিক)</label>
+            <span class="badge">২০ তিল = ১ ক্রান্তি</span>
+          </div>
+          <input id="tilInput" type="number" min="0" step="any" value="0" placeholder="০">
+        </div>
+
+        <!-- মোট জমি -->
+        <div class="field">
+          <div class="field-top">
+            <label for="totalLandInput">মোট জমি (শতক / ডেসিমেল)</label>
+            <span class="badge">১ শতাংশ = ৪৩৫.৬ বর্গফুট</span>
+          </div>
+          <input id="totalLandInput" type="number" min="0" step="any" placeholder="যেমন ৫০">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="calcBtn" type="button">হিসাব করুন</button>
+        <button class="btn secondary" id="saveBtn" type="button">হিসাব সংরক্ষণ</button>
+        <button class="btn danger" id="resetBtn" type="button">রিসেট</button>
+        <button class="btn secondary" id="printBtn" type="button">প্রিন্ট / PDF</button>
+      </div>
+
+      <div class="result" id="resultBox">হিসাবের ফলাফল এখানে দেখানো হবে।</div>
+
+      <h3>প্রচলিত চিহ্ন নির্দেশিকা</h3>
+      <div class="ref-grid">
+        <div class="ref-box">
+          <strong>আনার চিহ্ন (১৬ আনা = ১)</strong>
+          <div class="ref-list" id="annaRefList"></div>
+        </div>
+        <div class="ref-box">
+          <strong>কড়ার চিহ্ন (৪ কড়ায় ১ গন্ডা)</strong>
+          <div class="ref-list">
+            <div class="ref-chip"><b>৷</b> = ১ কড়া</div>
+            <div class="ref-chip"><b>৷৷</b> = ২ কড়া</div>
+            <div class="ref-chip"><b>৸</b> = ৩ কড়া</div>
+          </div>
+        </div>
+        <div class="ref-box">
+          <strong>ক্রান্তির চিহ্ন (৩ ক্রান্তিতে ১ কড়া)</strong>
+          <div class="ref-list">
+            <div class="ref-chip"><b>৴</b> = ১ ক্রান্তি</div>
+            <div class="ref-chip"><b>৴৴</b> = ২ ক্রান্তি</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="distribution" class="panel">
+    <div class="card">
+      <h2>মালিকানা বণ্টন</h2>
+      <p class="hint">মোট জমিতে একাধিক মালিক যোগ করুন এবং প্রত্যেকের আনা-গন্ডা-কড়া-ক্রান্তি চিহ্ন অনুযায়ী হিস্যা ও জমির পরিমাণ বের করুন।</p>
+      <div class="grid">
+        <div class="field">
+          <div class="field-top">
+            <label for="distLand">মোট জমি (শতক)</label>
+            <span class="badge">১৬ আনা = ১০০%</span>
+          </div>
+          <input id="distLand" type="number" min="0" step="any" value="100">
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <label for="distCount">সমান ভাগে শরিক (ঐচ্ছিক)</label>
+            <span class="badge">কুইক বণ্টন</span>
+          </div>
+          <input id="distCount" type="number" min="1" step="1" value="4">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn secondary" id="addOwnerBtn" type="button">+ আরো মালিক যোগ করুন</button>
+        <button class="btn secondary" id="equalSplitBtn" type="button">সমান ভাগে ভাগ করুন</button>
+        <button class="btn" id="distBtn" type="button">বণ্টন হিসাব করুন</button>
+      </div>
+
+      <div style="overflow:auto;margin-top:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>মালিকের নাম</th>
+              <th>আনা চিহ্ন</th>
+              <th>গন্ডা</th>
+              <th>কড়া চিহ্ন</th>
+              <th>ক্রান্তি চিহ্ন</th>
+              <th>হিস্যা (%)</th>
+              <th>জমি (শতক)</th>
+              <th>মুছুন</th>
+            </tr>
+          </thead>
+          <tbody id="ownersBody"></tbody>
+        </table>
+      </div>
+
+      <div class="result" id="distResult">মালিক যোগ করে হিসাব করুন।</div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="measurement" class="panel">
+    <div class="card">
+      <h2>জমির পরিমাপ রূপান্তর</h2>
+      <p class="hint">শতক, কাঠা, বিঘা, একর ও বর্গফুটের মধ্যে রূপান্তর করুন।</p>
+      <div class="grid">
+        <div class="field">
+          <label for="measValue">মান লিখুন</label>
+          <input id="measValue" type="number" min="0" step="any" value="1">
+        </div>
+        <div class="field">
+          <label for="measUnit">একক নির্বাচন করুন</label>
+          <select id="measUnit">
+            <option value="shotok">শতক / ডেসিমেল</option>
+            <option value="katha">কাঠা (১.৬৫ শতক)</option>
+            <option value="bigha">বিঘা (৩৩ শতক)</option>
+            <option value="acre">একর (১০০ শতক)</option>
+            <option value="sqft">বর্গফুট (১/৪৩৫.৬ শতক)</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="measBtn" type="button">রূপান্তর করুন</button>
+      </div>
+      <div class="result" id="measResult">রূপান্তরিত মান এখানে দেখানো হবে।</div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="saved" class="panel">
+    <div class="card">
+      <h2>সংরক্ষিত হিসাব</h2>
+      <p class="hint">আপনার ব্রাউজারে সংরক্ষিত খতিয়ান ও হিস্যার তালিকা।</p>
+      <div class="actions">
+        <button class="btn danger" id="clearSavedBtn" type="button">সব মুছে ফেলুন</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>তারিখ</th>
+            <th>আনা</th>
+            <th>গন্ডা</th>
+            <th>কড়া</th>
+            <th>ক্রান্তি</th>
+            <th>হিস্যা (%)</th>
+            <th>জমি (শতক)</th>
+            <th>মুছুন</th>
+          </tr>
+        </thead>
+        <tbody id="savedBody"></tbody>
+      </table>
+      <div class="note">দ্রষ্টব্য: সংরক্ষিত হিসাবগুলো আপনার বর্তমান ব্রাউজারের localStorage-এ সংরক্ষিত থাকে।</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="line-height:1.8;font-size:13px">
+    <div><strong>ডেভেলপারঃ</strong> মুয়াবিয়া টেলিকম</div>
+    <div><strong>যোগাযোগের ঠিকানাঃ</strong> বালুচর বাজার প্রাইমারী স্কুল সংলগ্ন, কোদালপুর গোসাইরহাট, শরীয়তপুর</div>
+    <div><strong>মোবাইলঃ</strong> +৮৮ ০১৭ ৭৫ ৭৫ ৭১ ৭১, <strong>ফোনঃ</strong> +৮৮ ০৯৬ ৩৮৩২৯৩৭০</div>
+    <div><strong>ই-মেইলঃ</strong> <a href="mailto:muabiatelecom@gmail.com" style="color:var(--green);text-decoration:none;font-weight:600">muabiatelecom@gmail.com</a></div>
+  </div>
+</footer>
+
+<script>
+const ANNA_SYMBOLS = [
+  { sym: '⁄',    val: 1,  label: '১ আনা' },
+  { sym: '৵',    val: 2,  label: '২ আনা' },
+  { sym: '৶',    val: 3,  label: '৩ আনা' },
+  { sym: '৷',    val: 4,  label: '৪ আনা' },
+  { sym: '৷⁄',   val: 5,  label: '৫ আনা' },
+  { sym: '৷৵',   val: 6,  label: '৬ আনা' },
+  { sym: '৷৶',   val: 7,  label: '৭ আনা' },
+  { sym: '৷৷',   val: 8,  label: '৮ আনা' },
+  { sym: '৷৷⁄',  val: 9,  label: '৯ আনা' },
+  { sym: '৷৷৵',  val: 10, label: '১০ আনা' },
+  { sym: '৷৷৶',  val: 11, label: '১১ আনা' },
+  { sym: '৸',    val: 12, label: '১২ আনা' },
+  { sym: '৸ ⁄',  val: 13, label: '১৩ আনা' },
+  { sym: '৸৵',   val: 14, label: '১৪ আনা' },
+  { sym: '৸৶',   val: 15, label: '১৫ আনা' },
+  { sym: '১',    val: 16, label: '১৬ আনা' }
+];
+
+const KORA_SYMBOLS = [
+  { sym: '০',  val: 0, label: '০ কড়া' },
+  { sym: '৷',  val: 1, label: '১ কড়া' },
+  { sym: '৷৷', val: 2, label: '২ কড়া' },
+  { sym: '৸',  val: 3, label: '৩ কড়া' }
+];
+
+const KRANTI_SYMBOLS = [
+  { sym: '০',   val: 0, label: '০ ক্রান্তি' },
+  { sym: '৴',   val: 1, label: '১ ক্রান্তি' },
+  { sym: '৴৴', val: 2, label: '২ ক্রান্তি' }
+];
+
+const BN_DIGITS = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+function toEnNum(str) {
+  return String(str || '').replace(/[০-৯]/g, d => BN_DIGITS[d]).trim();
+}
+function toBnNum(num) {
+  const map = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  return String(num).replace(/\d/g, d => map[d]);
+}
+function normSym(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim();
+}
+
+function parseAnna(raw) {
+  const cleaned = normSym(raw);
+  if (!cleaned) return { anna: 0, sym: '০' };
+  const found = ANNA_SYMBOLS.find(x => normSym(x.sym) === cleaned);
+  if (found) return { anna: found.val, sym: found.sym };
+  const num = Number(toEnNum(cleaned));
+  if (!Number.isNaN(num)) {
+    const match = ANNA_SYMBOLS.find(x => x.val === num);
+    return { anna: num, sym: match ? match.sym : toBnNum(num) };
+  }
+  return { anna: 0, sym: cleaned };
+}
+
+function parseKora(raw) {
+  const cleaned = normSym(raw);
+  if (!cleaned) return { kora: 0, sym: '০' };
+  const found = KORA_SYMBOLS.find(x => normSym(x.sym) === cleaned);
+  if (found) return { kora: found.val, sym: found.sym };
+  const num = Number(toEnNum(cleaned));
+  if (!Number.isNaN(num)) {
+    const match = KORA_SYMBOLS.find(x => x.val === num);
+    return { kora: num, sym: match ? match.sym : toBnNum(num) };
+  }
+  return { kora: 0, sym: cleaned };
+}
+
+function parseKranti(raw) {
+  const cleaned = normSym(raw);
+  if (!cleaned) return { kranti: 0, sym: '০' };
+  const found = KRANTI_SYMBOLS.find(x => normSym(x.sym) === cleaned);
+  if (found) return { kranti: found.val, sym: found.sym };
+  const num = Number(toEnNum(cleaned));
+  if (!Number.isNaN(num)) {
+    const match = KRANTI_SYMBOLS.find(x => x.val === num);
+    return { kranti: num, sym: match ? match.sym : toBnNum(num) };
+  }
+  return { kranti: 0, sym: cleaned };
+}
+
+function buildControls() {
+  // Anna select & bar & ref
+  const annaSel = document.getElementById('annaSelect');
+  const annaBar = document.getElementById('annaBar');
+  const annaRef = document.getElementById('annaRefList');
+  ANNA_SYMBOLS.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.sym;
+    opt.textContent = `${item.sym} (${item.val} আনা)`;
+    if (item.val === 16) opt.selected = true;
+    annaSel.appendChild(opt);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sym-btn';
+    btn.dataset.sym = item.sym;
+    btn.innerHTML = `${item.sym}<span>${item.val}আ</span>`;
+    btn.addEventListener('click', () => {
+      document.getElementById('annaInput').value = item.sym;
+      syncAll(true);
+    });
+    annaBar.appendChild(btn);
+
+    const chip = document.createElement('div');
+    chip.className = 'ref-chip';
+    chip.innerHTML = `<b>${item.sym}</b> = ${item.label}`;
+    annaRef.appendChild(chip);
+  });
+
+  // Gonda select & bar
+  const gondaSel = document.getElementById('gondaSelect');
+  const gondaBar = document.getElementById('gondaBar');
+  for (let i = 0; i <= 19; i++) {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = `${toBnNum(i)} গন্ডা`;
+    gondaSel.appendChild(opt);
+  }
+  [0, 1, 5, 10, 15, 19].forEach(i => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sym-btn';
+    btn.textContent = toBnNum(i);
+    btn.addEventListener('click', () => {
+      document.getElementById('gondaInput').value = toBnNum(i);
+      syncAll(true);
+    });
+    gondaBar.appendChild(btn);
+  });
+
+  // Kora select & bar
+  const koraSel = document.getElementById('koraSelect');
+  const koraBar = document.getElementById('koraBar');
+  KORA_SYMBOLS.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.sym;
+    opt.textContent = item.val === 0 ? '০ কড়া' : `${item.sym} (${item.val} কড়া)`;
+    koraSel.appendChild(opt);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sym-btn';
+    btn.dataset.sym = item.sym;
+    btn.innerHTML = `${item.sym}<span>${item.val}ক</span>`;
+    btn.addEventListener('click', () => {
+      document.getElementById('koraInput').value = item.sym;
+      syncAll(true);
+    });
+    koraBar.appendChild(btn);
+  });
+
+  // Kranti select & bar
+  const krantiSel = document.getElementById('krantiSelect');
+  const krantiBar = document.getElementById('krantiBar');
+  KRANTI_SYMBOLS.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.sym;
+    opt.textContent = item.val === 0 ? '০ ক্রান্তি' : `${item.sym} (${item.val} ক্রান্তি)`;
+    krantiSel.appendChild(opt);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sym-btn';
+    btn.dataset.sym = item.sym;
+    btn.innerHTML = `${item.sym}<span>${item.val}ক্রা</span>`;
+    btn.addEventListener('click', () => {
+      document.getElementById('krantiInput').value = item.sym;
+      syncAll(true);
+    });
+    krantiBar.appendChild(btn);
+  });
+}
+
+function syncAll(shouldCalc = false) {
+  const a = parseAnna(document.getElementById('annaInput').value);
+  const gVal = Number(toEnNum(document.getElementById('gondaInput').value)) || 0;
+  const k = parseKora(document.getElementById('koraInput').value);
+  const kr = parseKranti(document.getElementById('krantiInput').value);
+
+  // Sync selects if matching
+  const annaSel = document.getElementById('annaSelect');
+  if (ANNA_SYMBOLS.some(x => normSym(x.sym) === normSym(a.sym))) {
+    annaSel.value = a.sym;
+  }
+  const gondaSel = document.getElementById('gondaSelect');
+  if (gVal >= 0 && gVal <= 19) gondaSel.value = String(gVal);
+
+  const koraSel = document.getElementById('koraSelect');
+  if (KORA_SYMBOLS.some(x => normSym(x.sym) === normSym(k.sym))) {
+    koraSel.value = k.sym;
+  }
+  const krantiSel = document.getElementById('krantiSelect');
+  if (KRANTI_SYMBOLS.some(x => normSym(x.sym) === normSym(kr.sym))) {
+    krantiSel.value = kr.sym;
+  }
+
+  // Highlight active buttons
+  document.querySelectorAll('#annaBar .sym-btn').forEach(b => b.classList.toggle('active', normSym(b.dataset.sym) === normSym(a.sym)));
+  document.querySelectorAll('#koraBar .sym-btn').forEach(b => b.classList.toggle('active', normSym(b.dataset.sym) === normSym(k.sym)));
+  document.querySelectorAll('#krantiBar .sym-btn').forEach(b => b.classList.toggle('active', normSym(b.dataset.sym) === normSym(kr.sym)));
+
+  // Badges
+  document.getElementById('annaPreview').textContent = `চিহ্ন: ${a.sym} = ${a.anna} আনা`;
+  document.getElementById('gondaPreview').textContent = `${toBnNum(gVal)} গন্ডা`;
+  document.getElementById('koraPreview').textContent = `চিহ্ন: ${k.sym} = ${k.kora} কড়া`;
+  document.getElementById('krantiPreview').textContent = `চিহ্ন: ${kr.sym} = ${kr.kranti} ক্রান্তি`;
+
+  if (shouldCalc) calculateShare();
+}
+
+function calculateShare() {
+  const a = parseAnna(document.getElementById('annaInput').value);
+  const gonda = Number(toEnNum(document.getElementById('gondaInput').value)) || 0;
+  const k = parseKora(document.getElementById('koraInput').value);
+  const kr = parseKranti(document.getElementById('krantiInput').value);
+  const til = Number(document.getElementById('tilInput').value) || 0;
+  const totalLand = Number(document.getElementById('totalLandInput').value) || 0;
+
+  // 16 আনা = 1 অংশ; 1 আনা = 20 গন্ডা; 1 গন্ডা = 4 কড়া; 1 কড়া = 3 ক্রান্তি; 1 ক্রান্তি = 20 তিল
+  const totalAnna =
+    a.anna +
+    (gonda / 20) +
+    (k.kora / (20 * 4)) +
+    (kr.kranti / (20 * 4 * 3)) +
+    (til / (20 * 4 * 3 * 20));
+
+  const ratio = totalAnna / 16;
+  const percent = ratio * 100;
+  const landShare = totalLand * ratio;
+  const sqft = landShare * 435.6;
+
+  const symSummary = `আনা: <b>${a.sym}</b> (${a.anna}) • গন্ডা: <b>${toBnNum(gonda)}</b> • কড়া: <b>${k.sym}</b> (${k.kora}) • ক্রান্তি: <b>${kr.sym}</b> (${kr.kranti})`;
+
+  let landHtml = '';
+  if (totalLand > 0) {
+    landHtml = `<br>প্রাপ্য জমি: <strong>${landShare.toFixed(4)} শতক</strong> (${sqft.toFixed(2)} বর্গফুট)`;
+  }
+
+  document.getElementById('resultBox').innerHTML = `
+    <div>${symSummary}</div>
+    <div style="margin-top:6px">মোট হিস্যা: <strong>${totalAnna.toFixed(4)} আনা</strong> (${percent.toFixed(4)}%)${landHtml}</div>
+    <small>চিহ্ন ভিত্তিক হিসাব: ১৬ আনা = ১.০০ অংশ, ৪ কড়ায় ১ গন্ডা, ৩ ক্রান্তিতে ১ কড়া।</small>
+  `;
+
+  return {
+    date: new Date().toLocaleDateString('bn-BD'),
+    annaSym: a.sym,
+    gondaSym: toBnNum(gonda),
+    koraSym: k.sym,
+    krantiSym: kr.sym,
+    percent: percent.toFixed(2) + '%',
+    land: totalLand > 0 ? landShare.toFixed(4) : '-'
+  };
+}
+
+// LocalStorage save/load
+const STORAGE_KEY = 'muabiya_land_calc_saved_v1';
+function getSaved() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function renderSaved() {
+  const list = getSaved();
+  const tbody = document.getElementById('savedBody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">কোনো হিসাব সংরক্ষিত নেই।</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map((row, idx) => `
+    <tr>
+      <td>${row.date}</td>
+      <td><b>${row.annaSym}</b></td>
+      <td>${row.gondaSym}</td>
+      <td><b>${row.koraSym}</b></td>
+      <td><b>${row.krantiSym}</b></td>
+      <td>${row.percent}</td>
+      <td>${row.land}</td>
+      <td><button class="btn danger" style="padding:5px 10px;font-size:12px" onclick="deleteSaved(${idx})">মুছুন</button></td>
+    </tr>
+  `).join('');
+}
+window.deleteSaved = function(idx) {
+  const list = getSaved();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  renderSaved();
+};
+
+// Events
+buildControls();
+syncAll(true);
+renderSaved();
+
+['annaInput','gondaInput','koraInput','krantiInput','tilInput','totalLandInput'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => syncAll(true));
+});
+document.getElementById('annaSelect').addEventListener('change', e => {
+  document.getElementById('annaInput').value = e.target.value;
+  syncAll(true);
+});
+document.getElementById('gondaSelect').addEventListener('change', e => {
+  document.getElementById('gondaInput').value = toBnNum(e.target.value);
+  syncAll(true);
+});
+document.getElementById('koraSelect').addEventListener('change', e => {
+  document.getElementById('koraInput').value = e.target.value;
+  syncAll(true);
+});
+document.getElementById('krantiSelect').addEventListener('change', e => {
+  document.getElementById('krantiInput').value = e.target.value;
+  syncAll(true);
+});
+
+document.getElementById('calcBtn').addEventListener('click', calculateShare);
+document.getElementById('saveBtn').addEventListener('click', () => {
+  const item = calculateShare();
+  const list = getSaved();
+  list.unshift(item);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  renderSaved();
+  document.getElementById('resultBox').insertAdjacentHTML('beforeend', '<small style="color:var(--green);font-weight:700">✓ হিসাব সংরক্ষিত হয়েছে।</small>');
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('annaInput').value = '১';
+  document.getElementById('gondaInput').value = '০';
+  document.getElementById('koraInput').value = '০';
+  document.getElementById('krantiInput').value = '০';
+  document.getElementById('tilInput').value = '0';
+  document.getElementById('totalLandInput').value = '';
+  syncAll(true);
+});
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Distribution (Multiple Owners)
+const ownersBody = document.getElementById('ownersBody');
+
+function makeSymOptions(list, selectedVal, isAnna = false) {
+  return list.map(item => {
+    const val = isAnna ? item.val : item.sym;
+    const text = isAnna ? `${item.sym} (${item.val}আ)` : (item.val === 0 ? '০' : `${item.sym} (${item.val})`);
+    const sel = String(val) === String(selectedVal) ? ' selected' : '';
+    return `<option value="${val}"${sel}>${text}</option>`;
+  }).join('');
+}
+
+function addOwnerRow(data = {}) {
+  const idx = ownersBody.children.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="owner-num">${toBnNum(idx)}</td>
+    <td><input type="text" class="owner-name" value="${data.name || 'মালিক ' + toBnNum(idx)}" placeholder="মালিকের নাম"></td>
+    <td>
+      <select class="owner-anna sym-select" style="min-width:96px">
+        ${makeSymOptions(ANNA_SYMBOLS, data.anna ?? 4, true)}
+      </select>
+    </td>
+    <td><input type="number" class="owner-gonda" min="0" max="19" step="any" value="${data.gonda ?? 0}" style="width:76px"></td>
+    <td>
+      <select class="owner-kora sym-select" style="min-width:86px">
+        ${makeSymOptions(KORA_SYMBOLS, data.kora ?? '০', false)}
+      </select>
+    </td>
+    <td>
+      <select class="owner-kranti sym-select" style="min-width:86px">
+        ${makeSymOptions(KRANTI_SYMBOLS, data.kranti ?? '০', false)}
+      </select>
+    </td>
+    <td class="owner-pct">০.০০%</td>
+    <td class="owner-land">০.০০০০</td>
+    <td><button type="button" class="btn danger remove-owner" style="padding:5px 9px;font-size:12px">✕</button></td>
+  `;
+  tr.querySelector('.remove-owner').addEventListener('click', () => {
+    tr.remove();
+    renumberOwners();
+    calculateDistribution();
+  });
+  tr.querySelectorAll('input,select').forEach(el => {
+    el.addEventListener('input', calculateDistribution);
+    el.addEventListener('change', calculateDistribution);
+  });
+  ownersBody.appendChild(tr);
+  renumberOwners();
+  calculateDistribution();
+}
+
+function renumberOwners() {
+  [...ownersBody.children].forEach((tr, i) => {
+    tr.querySelector('.owner-num').textContent = toBnNum(i + 1);
+  });
+}
+
+function calculateDistribution() {
+  const land = Number(document.getElementById('distLand').value) || 0;
+  const rows = [...ownersBody.children];
+  let totalAnnaSum = 0;
+
+  const parsed = rows.map(tr => {
+    const name = tr.querySelector('.owner-name').value.trim() || 'নামহীন';
+    const annaVal = Number(tr.querySelector('.owner-anna').value) || 0;
+    const gondaVal = Number(tr.querySelector('.owner-gonda').value) || 0;
+    const koraObj = parseKora(tr.querySelector('.owner-kora').value);
+    const krantiObj = parseKranti(tr.querySelector('.owner-kranti').value);
+    const annaTotal = annaVal + (gondaVal / 20) + (koraObj.kora / 80) + (krantiObj.kranti / 240);
+    totalAnnaSum += annaTotal;
+    return { tr, name, annaTotal };
+  });
+
+  let totalLandSum = 0;
+  parsed.forEach(item => {
+    const pct = (item.annaTotal / 16) * 100;
+    const shareLand = land * (item.annaTotal / 16);
+    totalLandSum += shareLand;
+    item.tr.querySelector('.owner-pct').textContent = pct.toFixed(2) + '%';
+    item.tr.querySelector('.owner-land').textContent = shareLand.toFixed(4);
+  });
+
+  const totalPct = (totalAnnaSum / 16) * 100;
+  const remAnna = 16 - totalAnnaSum;
+  document.getElementById('distResult').innerHTML = `
+    মোট মালিক: <strong>${toBnNum(rows.length)} জন</strong> • মোট হিস্যা: <strong>${totalAnnaSum.toFixed(4)} আনা</strong> (${totalPct.toFixed(2)}%) • বণ্টিত জমি: <strong>${totalLandSum.toFixed(4)} শতক</strong>
+    <small>অবশিষ্ট হিস্যা: ${remAnna.toFixed(4)} আনা (১৬ আনা = ১০০% মোট জমি)।</small>
+  `;
+}
+
+document.getElementById('addOwnerBtn').addEventListener('click', () => addOwnerRow({ anna: 0, gonda: 0, kora: '০', kranti: '০' }));
+document.getElementById('equalSplitBtn').addEventListener('click', () => {
+  const count = Math.max(1, Number(document.getElementById('distCount').value) || 1);
+  const perAnna = 16 / count;
+  const wholeAnna = Math.floor(perAnna);
+  const remGonda = (perAnna - wholeAnna) * 20;
+  const wholeGonda = Math.floor(remGonda);
+  const remKora = Math.round((remGonda - wholeGonda) * 4);
+  const koraSym = KORA_SYMBOLS.find(k => k.val === (remKora % 4))?.sym || '০';
+
+  ownersBody.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    addOwnerRow({
+      name: `মালিক ${toBnNum(i + 1)}`,
+      anna: wholeAnna <= 16 ? wholeAnna : 0,
+      gonda: wholeGonda,
+      kora: koraSym,
+      kranti: '০'
+    });
+  }
+});
+document.getElementById('distLand').addEventListener('input', calculateDistribution);
+document.getElementById('distBtn').addEventListener('click', calculateDistribution);
+
+// Default 2 owners so user can immediately add more
+addOwnerRow({ name: 'মালিক ১', anna: 8, gonda: 0, kora: '০', kranti: '০' });
+addOwnerRow({ name: 'মালিক ২', anna: 8, gonda: 0, kora: '০', kranti: '০' });
+
+// Measurement
+document.getElementById('measBtn').addEventListener('click', () => {
+  const val = Number(document.getElementById('measValue').value) || 0;
+  const unit = document.getElementById('measUnit').value;
+  const factors = { shotok: 1, katha: 1.65, bigha: 33, acre: 100, sqft: 1 / 435.6 };
+  const shotok = val * (factors[unit] || 1);
+  document.getElementById('measResult').innerHTML = `
+    <strong>${shotok.toFixed(4)} শতক</strong><br>
+    কাঠা: ${(shotok / 1.65).toFixed(4)} • বিঘা: ${(shotok / 33).toFixed(4)} • একর: ${(shotok / 100).toFixed(4)} • বর্গফুট: ${(shotok * 435.6).toFixed(2)}
+  `;
+});
+
+// Clear saved
+document.getElementById('clearSavedBtn').addEventListener('click', () => {
+  localStorage.removeItem(STORAGE_KEY);
+  renderSaved();
+});
+</script>
+</body>
+</html>
